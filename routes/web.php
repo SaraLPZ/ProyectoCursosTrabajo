@@ -64,7 +64,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 Route::middleware('auth', 'verified', 'role:super_admin,admin')->group(function () {
-    //USUARIOS
+    //USUARIOSS
     Route::get('/users', [UserController::class, 'index'])->name('users'); 
     //Crear usuarios
     Route::post('/users', [UserController::class, 'store'])->name('users.store');
