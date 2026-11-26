@@ -28,10 +28,12 @@ import {
 import {
     dashboard,
     cursos,
+    aulas,
     calendario,
     users,
     alumnos,
     faltas,
+    materiales
 } from '@/routes';
 import type { NavItem } from '@/types';
 
@@ -51,6 +53,11 @@ const mainNavItems: NavItem[] = [
         icon: Book,
     },
     {
+        title: 'Aulas',
+        href: aulas(),
+        icon: Book,
+    },
+    {
         title: 'Calendario',
         href: calendario(),
         icon: CalendarDays,
@@ -63,6 +70,11 @@ const mainNavItems: NavItem[] = [
     {
         title: 'Faltas',
         href: faltas(),
+        icon: ClipboardCheck,
+    },
+    {
+        title: 'Materiales',
+        href: materiales(),
         icon: ClipboardCheck,
     },
     ...(user.role !== 'coordinator'

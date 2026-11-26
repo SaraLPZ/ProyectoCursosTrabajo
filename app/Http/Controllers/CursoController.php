@@ -33,6 +33,7 @@ class CursoController extends Controller
             'dia_comienzo' => 'required|date',
             'dia_final' => 'required|date',
             'tecnico' => 'required|string',
+            'codigo_especialidad' => 'required|string',
         ]);
 
         Curso::create($data);
@@ -52,6 +53,7 @@ class CursoController extends Controller
             'dia_comienzo' => 'required|date',
             'dia_final' => 'required|date',
             'tecnico' => 'required|string',
+            'codigo_especialidad' => 'required|string',
         ]);
 
         $curso->update($data);

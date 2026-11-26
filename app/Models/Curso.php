@@ -16,6 +16,7 @@ class Curso extends Model
         'dia_comienzo',
         'dia_final',
         'tecnico',
+        'codigo_especialidad',
     ];
     public function alumnos()
 {

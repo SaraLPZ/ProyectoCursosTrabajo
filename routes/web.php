@@ -7,7 +7,8 @@ use App\Models\Alumno;
 use App\Http\Controllers\CursoController;
 use App\Http\Controllers\FaltaController;
 use App\Http\Controllers\UserController;
-
+use App\Http\Controllers\MaterialController;
+use App\Http\Controllers\AulaController;
 
 Route::inertia('/', 'Welcome')->name('home');
 
@@ -19,6 +20,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('calendario', 'Calendario', [
     //'cursos' => Curso::all()
     ])->name('calendario');
+
+    //Directo Aulas
+    Route::get('/aulas', [AulaController::class, 'index'])->name('aulas');
 
     
     //Post de cursos para crear el curso
@@ -43,7 +47,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     //Previes del pdf
     Route::get('/alumnos/pdf/preview', [AlumnoController::class, 'previewPdf'])->name('alumnos.pdf.preview');
     
-    
     //Faltas
     Route::get('/faltas', [FaltaController::class, 'index'])->name('faltas');
     Route::post('/faltas',[FaltaController::class,'store'])->name('store');
@@ -55,6 +58,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     //Justificante pdf
     Route::post('/faltas/{falta}/justificante', [FaltaController::class, 'uploadJustificante'])
     ->name('faltas.justificante.upload');
+
+    //Materiales
+    Route::get('/materiales', [MaterialController::class, 'index'])->name('materiales');
 });
 
 Route::middleware('auth', 'verified', 'role:super_admin,admin')->group(function () {

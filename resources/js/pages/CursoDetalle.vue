@@ -1,9 +1,34 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
+import {
+    Building2,
+    CalendarDays,
+    Check,
+    Circle,
+    Info,
+    Monitor,
+    Moon,
+    Paperclip,
+    Pencil,
+    Sun,
+    Trash2,
+    Upload,
+    Wrench,
+} from 'lucide-vue-next';
+import { computed } from 'vue';
+
+interface PliegoItem {
+    id: number;
+    nombre: string;
+    tipo: 'software' | 'material';
+    procedencia?: 'centro' | 'alumno' | 'licencia' | 'gratuito';
+    completado: boolean;
+}
 
 interface Curso {
     id: number;
     nombre: string;
+    codigo_especialidad?: string; // p. ej. IFCT0210
     profesor: string;
     dia_comienzo: string;
     dia_final: string;
@@ -14,400 +39,398 @@ interface Curso {
     pliego?: PliegoItem[];
 }
 
-interface PliegoItem {
-    id: number;
-    nombre: string;
-    tipo: 'software' | 'material';
-    procedencia?: 'centro' | 'alumno' | 'licencia' | 'gratuito';
-    completado: boolean;
-}
-
-defineProps<{
+const props = defineProps<{
     curso: Curso;
 }>();
+
+/* ---------- Fechas ---------- */
+const parseFecha = (valor: string) =>
+    new Date(valor.length === 10 ? `${valor}T00:00:00` : valor);
+
+const formatoLargo = new Intl.DateTimeFormat('es-ES', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+});
+const formatoCorto = new Intl.DateTimeFormat('es-ES', {
+    day: 'numeric',
+    month: 'short',
+});
+
+const inicio = computed(() => parseFecha(props.curso.dia_comienzo));
+const fin = computed(() => parseFecha(props.curso.dia_final));
+
+const DIA_MS = 1000 * 60 * 60 * 24;
+
+const duracionDias = computed(() =>
+    Math.max(1, Math.round((fin.value.getTime() - inicio.value.getTime()) / DIA_MS) + 1),
+);
+
+const progreso = computed(() => {
+    const total = fin.value.getTime() - inicio.value.getTime();
+    if (total <= 0) return 0;
+    const transcurrido = Date.now() - inicio.value.getTime();
+    return Math.min(100, Math.max(0, Math.round((transcurrido / total) * 100)));
+});
+
+const estado = computed(() => {
+    const ahora = Date.now();
+    if (ahora < inicio.value.getTime()) {
+        const dias = Math.ceil((inicio.value.getTime() - ahora) / DIA_MS);
+        return {
+            etiqueta: 'Próximamente',
+            detalle: dias === 1 ? 'Empieza mañana' : `Empieza en ${dias} días`,
+            punto: 'bg-amber-500',
+        };
+    }
+    if (ahora > fin.value.getTime() + DIA_MS) {
+        return {
+            etiqueta: 'Finalizado',
+            detalle: 'El curso ha terminado',
+            punto: 'bg-slate-400',
+        };
+    }
+    const restantes = Math.max(0, Math.ceil((fin.value.getTime() - ahora) / DIA_MS));
+    return {
+        etiqueta: 'En curso',
+        detalle: restantes === 0 ? 'Termina hoy' : `Quedan ${restantes} días`,
+        punto: 'bg-emerald-500',
+    };
+});
+
+/* ---------- Profesor / turno ---------- */
+const iniciales = computed(() =>
+    props.curso.profesor
+        .split(' ')
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((p) => p[0])
+        .join('')
+        .toUpperCase(),
+);
+
+const esManana = computed(() => props.curso.turno === 'manana');
+
+/* ---------- Pliego ---------- */
+const software = computed(() => props.curso.pliego?.filter((i) => i.tipo === 'software') ?? []);
+const material = computed(() => props.curso.pliego?.filter((i) => i.tipo === 'material') ?? []);
+
+const totalPliego = computed(() => props.curso.pliego?.length ?? 0);
+const completados = computed(() => props.curso.pliego?.filter((i) => i.completado).length ?? 0);
+const progresoPliego = computed(() =>
+    totalPliego.value ? Math.round((completados.value / totalPliego.value) * 100) : 0,
+);
+
+const etiquetaProcedencia: Record<string, string> = {
+    centro: 'Lo aporta el centro',
+    alumno: 'Lo trae el alumno',
+    licencia: 'Requiere licencia',
+    gratuito: 'Gratuito',
+};
+
+const estiloProcedencia: Record<string, string> = {
+    centro: 'bg-indigo-50 text-indigo-700 ring-indigo-100',
+    alumno: 'bg-amber-50 text-amber-800 ring-amber-100',
+    licencia: 'bg-rose-50 text-rose-700 ring-rose-100',
+    gratuito: 'bg-emerald-50 text-emerald-700 ring-emerald-100',
+};
 </script>
 
 <template>
     <Head :title="curso.nombre" />
 
-    <div class="mx-auto max-w-6xl px-6 py-8">
-        <!-- BREADCRUMB -->
-        <nav class="mb-4 flex items-center gap-2 text-sm text-gray-400">
-            <Link href="/cursos" class="transition-colors hover:text-gray-600"
-                >Cursos</Link
-            >
+    <div class="w-full px-4 py-5 sm:px-6 sm:py-8 lg:px-10 2xl:px-16">
+        <!-- MIGAS -->
+        <nav class="mb-4 flex items-center gap-2 text-sm text-slate-400">
+            <Link href="/cursos" class="transition-colors hover:text-slate-700">Cursos</Link>
             <span>/</span>
-            <span class="text-gray-500">{{ curso.nombre }}</span>
+            <span class="text-slate-500">{{ curso.nombre }}</span>
         </nav>
 
-        <!-- CABECERA -->
-        <div class="mb-6 flex items-start justify-between gap-4">
-            <div>
-                <h1 class="text-2xl font-medium tracking-tight text-gray-900">
-                    {{ curso.nombre }}
-                </h1>
-                <p class="mt-1 text-sm text-gray-400">
-                    Información detallada y configuración del curso
-                </p>
-            </div>
-            <span
-                class="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-green-50 px-3 py-1 text-xs font-medium text-green-700"
-            >
-                <span class="h-1.5 w-1.5 rounded-full bg-green-500"></span>
-                Activo
-            </span>
-        </div>
-
-        <!-- MÉTRICAS -->
-        <div class="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div class="rounded-lg bg-gray-50 px-4 py-3">
-                <p
-                    class="mb-1 flex items-center gap-1.5 text-xs tracking-wide text-gray-400 uppercase"
-                >
-                    <svg
-                        class="h-3.5 w-3.5"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                    >
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-                        />
-                    </svg>
-                    Profesor
-                </p>
-                <p class="text-sm font-medium text-gray-800">
-                    {{ curso.profesor }}
-                </p>
-            </div>
-            <div class="rounded-lg bg-gray-50 px-4 py-3">
-                <p
-                    class="mb-1 flex items-center gap-1.5 text-xs tracking-wide text-gray-400 uppercase"
-                >
-                    <svg
-                        class="h-3.5 w-3.5"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                    >
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
-                        />
-                    </svg>
-                    Aula
-                </p>
-                <p class="text-sm font-medium text-gray-800">
-                    {{ curso.aula }}
-                </p>
-            </div>
-            <div class="rounded-lg bg-gray-50 px-4 py-3">
-                <p
-                    class="mb-1 flex items-center gap-1.5 text-xs tracking-wide text-gray-400 uppercase"
-                >
-                    <svg
-                        class="h-3.5 w-3.5"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                    >
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M12 3v1m0 16v1m8.66-9h-1M4.34 12h-1m15.07-6.07-.71.71M5.64 18.36l-.71.71M18.36 18.36l.71.71M5.64 5.64l.71.71M12 7a5 5 0 100 10A5 5 0 0012 7z"
-                        />
-                    </svg>
-                    Turno
-                </p>
-                <p class="text-sm font-medium text-gray-800">
-                    {{ curso.turno === 'manana' ? 'Mañana' : 'Tarde' }}
-                </p>
-            </div>
-            <div class="rounded-lg bg-gray-50 px-4 py-3">
-                <p
-                    class="mb-1 flex items-center gap-1.5 text-xs tracking-wide text-gray-400 uppercase"
-                >
-                    <svg
-                        class="h-3.5 w-3.5"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                    >
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                        />
-                    </svg>
-                    Periodo
-                </p>
-                <p class="text-sm font-medium text-gray-800">
-                    {{ curso.dia_comienzo }} — {{ curso.dia_final }}
-                </p>
-            </div>
-        </div>
-
-        <!-- CONTENIDO PRINCIPAL -->
-        <div class="grid grid-cols-1 gap-4 lg:grid-cols-5">
-            <!-- COLUMNA IZQUIERDA -->
-            <div class="space-y-4 lg:col-span-3">
-                <!-- Descripción -->
-                <section class="rounded-lg border border-gray-100 p-5">
-                    <h2
-                        class="mb-3 flex items-center gap-2 text-sm font-medium text-gray-700"
-                    >
-                        <svg
-                            class="h-4 w-4 text-gray-400"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
+        <!-- ================= CABECERA ================= -->
+        <header class="rounded-2xl border border-slate-200 bg-white">
+            <div class="flex flex-col gap-6 p-4 sm:p-6 lg:p-8">
+                <div class="flex flex-wrap items-start justify-between gap-4">
+                    <div class="min-w-0 flex-1">
+                        <span
+                            v-if="curso.codigo_especialidad"
+                            class="inline-flex items-center rounded-md bg-indigo-50 px-3 py-1.5 font-mono text-base font-semibold tracking-wider text-indigo-700 ring-1 ring-indigo-100 sm:text-lg"
+                            title="Código de especialidad"
                         >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="2"
-                                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                            />
-                        </svg>
-                        Descripción
-                    </h2>
-                    <p class="text-sm leading-relaxed text-gray-500">
-                        {{
-                            curso.descripcion ||
-                            'No se ha definido una descripción para este curso.'
-                        }}
+                            {{ curso.codigo_especialidad }}
+                        </span>
+                        <h1 class="mt-3 text-2xl leading-tight font-semibold tracking-tight text-slate-900 sm:text-3xl lg:text-4xl">
+                            {{ curso.nombre }}
+                        </h1>
+                    </div>
+
+                    <div class="flex items-center gap-3 rounded-xl bg-slate-50 px-4 py-2.5 ring-1 ring-slate-200">
+                        <span class="relative flex h-2.5 w-2.5">
+                            <span
+                                v-if="estado.etiqueta === 'En curso'"
+                                class="absolute inline-flex h-full w-full animate-ping rounded-full opacity-60"
+                                :class="estado.punto"
+                            ></span>
+                            <span class="relative inline-flex h-2.5 w-2.5 rounded-full" :class="estado.punto"></span>
+                        </span>
+                        <div class="leading-tight">
+                            <p class="text-sm font-medium text-slate-900">{{ estado.etiqueta }}</p>
+                            <p class="text-xs text-slate-500">{{ estado.detalle }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Datos clave -->
+                <dl
+                    class="grid grid-cols-1 divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-slate-50/60 sm:grid-cols-3 sm:divide-x sm:divide-y-0"
+                >
+                    <!-- Profesor -->
+                    <div class="flex items-center gap-3 p-4">
+                        <span
+                            class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-sm font-semibold text-indigo-700"
+                        >
+                            {{ iniciales }}
+                        </span>
+                        <div class="min-w-0">
+                            <dt class="text-xs text-slate-500">Profesor</dt>
+                            <dd class="truncate text-base font-medium text-slate-900">{{ curso.profesor }}</dd>
+                        </div>
+                    </div>
+
+                    <!-- Aula -->
+                    <div class="flex items-center gap-3 p-4">
+                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-100">
+                            <Building2 class="h-5 w-5 text-slate-600" />
+                        </span>
+                        <div class="min-w-0">
+                            <dt class="text-xs text-slate-500">Aula</dt>
+                            <dd class="truncate text-base font-medium text-slate-900">{{ curso.aula }}</dd>
+                        </div>
+                    </div>
+
+                    <!-- Turno -->
+                    <div class="flex items-center gap-3 p-4">
+                        <span
+                            class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
+                            :class="esManana ? 'bg-amber-100' : 'bg-violet-100'"
+                        >
+                            <Sun v-if="esManana" class="h-5 w-5 text-amber-600" />
+                            <Moon v-else class="h-5 w-5 text-violet-600" />
+                        </span>
+                        <div class="min-w-0">
+                            <dt class="text-xs text-slate-500">Turno</dt>
+                            <dd class="text-base font-medium text-slate-900">{{ esManana ? 'Mañana' : 'Tarde' }}</dd>
+                        </div>
+                    </div>
+                </dl>
+            </div>
+        </header>
+
+        <!-- ================= PERIODO ================= -->
+        <section class="mt-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
+            <div class="flex items-center justify-between gap-3">
+                <h2 class="flex items-center gap-2 text-sm font-medium text-slate-700">
+                    <CalendarDays class="h-4 w-4 text-slate-400" />
+                    Periodo del curso
+                </h2>
+                <span class="text-sm text-slate-400">{{ duracionDias }} días en total</span>
+            </div>
+
+            <div class="mt-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+                <div>
+                    <p class="text-xs text-slate-400">Inicio</p>
+                    <p class="text-base font-semibold text-slate-900 sm:text-lg">{{ formatoLargo.format(inicio) }}</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-xs text-slate-400">Finalización</p>
+                    <p class="text-base font-semibold text-slate-900 sm:text-lg">{{ formatoLargo.format(fin) }}</p>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <div
+                    class="h-2 overflow-hidden rounded-full bg-slate-100"
+                    role="progressbar"
+                    :aria-valuenow="progreso"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    aria-label="Progreso del curso"
+                >
+                    <div
+                        class="h-full rounded-full bg-indigo-500 transition-all"
+                        :style="{ width: progreso + '%' }"
+                    ></div>
+                </div>
+                <div class="mt-2 flex justify-between text-xs text-slate-400">
+                    <span>{{ formatoCorto.format(inicio) }}</span>
+                    <span class="font-medium text-indigo-600">{{ progreso }}% completado</span>
+                    <span>{{ formatoCorto.format(fin) }}</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= CONTENIDO ================= -->
+        <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-5 xl:grid-cols-3">
+            <!-- IZQUIERDA -->
+            <div class="space-y-4 lg:col-span-3 xl:col-span-2">
+                <section class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+                    <h2 class="mb-3 text-sm font-medium text-slate-700">Descripción</h2>
+                    <p class="max-w-prose text-sm leading-relaxed text-slate-600">
+                        {{ curso.descripcion || 'No se ha definido una descripción para este curso.' }}
                     </p>
                 </section>
 
                 <!-- Pliego formativo -->
-                <section class="rounded-lg border border-gray-100 p-5">
-                    <h2
-                        class="mb-4 flex items-center gap-2 text-sm font-medium text-gray-700"
-                    >
-                        <svg class="h-4 w-4 text-gray-400" />
-                        Pliego formativo
-                    </h2>
+                <section class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+                    <div class="mb-1 flex items-center justify-between gap-3">
+                        <h2 class="text-sm font-medium text-slate-700">Pliego formativo</h2>
+                        <span class="text-sm text-slate-500">
+                            <span class="font-semibold text-slate-900">{{ completados }}</span>
+                            de {{ totalPliego }} listos
+                        </span>
+                    </div>
+                    <p class="mb-4 text-sm text-slate-400">Lo que el profesor necesita para impartir el curso.</p>
 
-                    <div class="grid grid-cols-2 gap-4">
-                        <!-- Software -->
+                    <div class="mb-5 h-1.5 overflow-hidden rounded-full bg-slate-100">
                         <div
-                            class="overflow-hidden rounded-md border border-gray-100"
-                        >
-                            <div
-                                class="flex items-center gap-2 border-b border-blue-100 bg-blue-50 px-3 py-2"
-                            >
-                                <svg class="h-4 w-4 text-blue-800" />
-                                <span class="text-xs font-medium text-blue-800"
-                                    >Software</span
-                                >
-                            </div>
-                            <ul class="divide-y divide-gray-50 p-3">
+                            class="h-full rounded-full bg-emerald-500 transition-all"
+                            :style="{ width: progresoPliego + '%' }"
+                        ></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+                        <!-- Software -->
+                        <div>
+                            <h3 class="mb-2 flex items-center gap-2 text-sm font-medium text-indigo-700">
+                                <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-50">
+                                    <Monitor class="h-4 w-4" />
+                                </span>
+                                Software
+                                <span class="text-xs font-normal text-slate-400">{{ software.length }}</span>
+                            </h3>
+                            <ul v-if="software.length" class="space-y-1.5">
                                 <li
-                                    v-for="item in curso.pliego?.filter(
-                                        (i) => i.tipo === 'software',
-                                    )"
+                                    v-for="item in software"
                                     :key="item.id"
-                                    class="flex items-center justify-between py-2"
+                                    class="flex items-center justify-between gap-2 rounded-lg px-3 py-2.5"
+                                    :class="item.completado ? 'bg-emerald-50/60' : 'bg-slate-50'"
                                 >
-                                    <div class="flex items-center gap-2">
-                                        <CheckIcon
-                                            v-if="item.completado"
-                                            class="h-4 w-4 text-green-500"
-                                        />
-                                        <CircleDashedIcon
-                                            v-else
-                                            class="h-4 w-4 text-gray-300"
-                                        />
+                                    <div class="flex min-w-0 items-center gap-2.5">
                                         <span
-                                            class="text-sm"
-                                            :class="
-                                                item.completado
-                                                    ? 'text-gray-800'
-                                                    : 'text-gray-400'
-                                            "
+                                            class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full"
+                                            :class="item.completado ? 'bg-emerald-500 text-white' : 'text-slate-300'"
+                                        >
+                                            <Check v-if="item.completado" class="h-3 w-3" stroke-width="3" />
+                                            <Circle v-else class="h-4 w-4" />
+                                        </span>
+                                        <span
+                                            class="truncate text-sm"
+                                            :class="item.completado ? 'font-medium text-slate-800' : 'text-slate-500'"
                                         >
                                             {{ item.nombre }}
                                         </span>
                                     </div>
                                     <span
-                                        class="rounded bg-blue-50 px-2 py-0.5 text-xs text-blue-700"
+                                        v-if="item.procedencia"
+                                        class="shrink-0 rounded-full px-2 py-0.5 text-xs ring-1 ring-inset"
+                                        :class="estiloProcedencia[item.procedencia]"
                                     >
-                                        {{ item.procedencia }}
+                                        {{ etiquetaProcedencia[item.procedencia] }}
                                     </span>
                                 </li>
                             </ul>
+                            <p v-else class="rounded-lg border border-dashed border-slate-200 py-5 text-center text-xs text-slate-400">
+                                El profesor no ha pedido software.
+                            </p>
                         </div>
 
                         <!-- Material de taller -->
-                        <div
-                            class="overflow-hidden rounded-md border border-gray-100"
-                        >
-                            <div
-                                class="flex items-center gap-2 border-b border-amber-100 bg-amber-50 px-3 py-2"
-                            >
-                                <svg class="h-4 w-4 text-amber-800" />
-                                <span class="text-xs font-medium text-amber-800"
-                                    >Material de taller</span
-                                >
-                            </div>
-                            <ul class="divide-y divide-gray-50 p-3">
+                        <div>
+                            <h3 class="mb-2 flex items-center gap-2 text-sm font-medium text-amber-700">
+                                <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-50">
+                                    <Wrench class="h-4 w-4" />
+                                </span>
+                                Material de taller
+                                <span class="text-xs font-normal text-slate-400">{{ material.length }}</span>
+                            </h3>
+                            <ul v-if="material.length" class="space-y-1.5">
                                 <li
-                                    v-for="item in curso.pliego?.filter(
-                                        (i) => i.tipo === 'material',
-                                    )"
+                                    v-for="item in material"
                                     :key="item.id"
-                                    class="flex items-center justify-between py-2"
+                                    class="flex items-center justify-between gap-2 rounded-lg px-3 py-2.5"
+                                    :class="item.completado ? 'bg-emerald-50/60' : 'bg-slate-50'"
                                 >
-                                    <div class="flex items-center gap-2">
-                                        <CheckIcon
-                                            v-if="item.completado"
-                                            class="h-4 w-4 text-green-500"
-                                        />
-                                        <CircleDashedIcon
-                                            v-else
-                                            class="h-4 w-4 text-gray-300"
-                                        />
+                                    <div class="flex min-w-0 items-center gap-2.5">
                                         <span
-                                            class="text-sm"
-                                            :class="
-                                                item.completado
-                                                    ? 'text-gray-800'
-                                                    : 'text-gray-400'
-                                            "
+                                            class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full"
+                                            :class="item.completado ? 'bg-emerald-500 text-white' : 'text-slate-300'"
+                                        >
+                                            <Check v-if="item.completado" class="h-3 w-3" stroke-width="3" />
+                                            <Circle v-else class="h-4 w-4" />
+                                        </span>
+                                        <span
+                                            class="truncate text-sm"
+                                            :class="item.completado ? 'font-medium text-slate-800' : 'text-slate-500'"
                                         >
                                             {{ item.nombre }}
                                         </span>
                                     </div>
                                     <span
-                                        class="rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-600"
+                                        v-if="item.procedencia"
+                                        class="shrink-0 rounded-full px-2 py-0.5 text-xs ring-1 ring-inset"
+                                        :class="estiloProcedencia[item.procedencia]"
                                     >
-                                        {{ item.procedencia }}
+                                        {{ etiquetaProcedencia[item.procedencia] }}
                                     </span>
                                 </li>
                             </ul>
+                            <p v-else class="rounded-lg border border-dashed border-slate-200 py-5 text-center text-xs text-slate-400">
+                                El profesor no ha pedido material.
+                            </p>
                         </div>
                     </div>
                 </section>
             </div>
 
-            <!-- COLUMNA DERECHA -->
-            <div class="space-y-4 lg:col-span-2">
-                <!-- Requisitos -->
-                <section class="rounded-lg border border-gray-100 p-5">
-                    <h2
-                        class="mb-3 flex items-center gap-2 text-sm font-medium text-gray-700"
-                    >
-                        <svg
-                            class="h-4 w-4 text-blue-400"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="2"
-                                d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                            />
-                        </svg>
+            <!-- DERECHA -->
+            <div class="space-y-4 lg:col-span-2 xl:col-span-1">
+                <section class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+                    <h2 class="mb-3 flex items-center gap-2 text-sm font-medium text-slate-700">
+                        <Info class="h-4 w-4 text-indigo-400" />
                         Requisitos
                     </h2>
-                    <p class="text-sm leading-relaxed text-gray-500">
-                        {{
-                            curso.requisitos ||
-                            'No existen requisitos definidos.'
-                        }}
+                    <p class="text-sm leading-relaxed text-slate-600">
+                        {{ curso.requisitos || 'No existen requisitos definidos.' }}
                     </p>
                 </section>
 
-                <!-- Documentación -->
-                <section class="rounded-lg border border-gray-100 p-5">
-                    <h2
-                        class="mb-3 flex items-center gap-2 text-sm font-medium text-gray-700"
-                    >
-                        <svg
-                            class="h-4 w-4 text-gray-400"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="2"
-                                d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"
-                            />
-                        </svg>
+                <section class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+                    <h2 class="mb-3 flex items-center gap-2 text-sm font-medium text-slate-700">
+                        <Paperclip class="h-4 w-4 text-slate-400" />
                         Documentación
                     </h2>
-                    <div
-                        class="rounded-md border border-dashed border-gray-200 py-6 text-center"
-                    >
-                        <svg
-                            class="mx-auto mb-2 h-5 w-5 text-gray-300"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="2"
-                                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"
-                            />
-                        </svg>
-                        <p class="text-xs text-gray-400">
-                            Sin archivos adjuntos
-                        </p>
+                    <div class="rounded-xl border border-dashed border-slate-200 py-8 text-center">
+                        <Upload class="mx-auto mb-2 h-5 w-5 text-slate-300" />
+                        <p class="text-sm text-slate-400">Sin archivos adjuntos</p>
                     </div>
                 </section>
             </div>
         </div>
 
-        <!-- ACCIONES -->
-        <div class="mt-6 flex justify-end gap-2 border-t border-gray-100 pt-4">
+        <!-- ================= ACCIONES ================= -->
+        <div class="mt-6 flex flex-col-reverse gap-2 border-t border-slate-200 pt-4 sm:flex-row sm:justify-end">
             <Link
                 href="#"
-                class="inline-flex items-center gap-1.5 rounded-md border border-gray-200 px-3 py-1.5 text-sm text-gray-600 transition-colors hover:bg-gray-50"
+                class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-3.5 py-2 text-sm text-slate-700 transition-colors hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none"
             >
-                <svg
-                    class="h-3.5 w-3.5"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                >
-                    <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                    />
-                </svg>
+                <Pencil class="h-4 w-4" />
                 Editar curso
             </Link>
             <button
-                class="inline-flex items-center gap-1.5 rounded-md border border-red-100 bg-red-50 px-3 py-1.5 text-sm text-red-600 transition-colors hover:bg-red-100"
+                type="button"
+                class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-red-100 bg-red-50 px-3.5 py-2 text-sm text-red-600 transition-colors hover:bg-red-100 focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:outline-none"
             >
-                <svg
-                    class="h-3.5 w-3.5"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                >
-                    <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                    />
-                </svg>
+                <Trash2 class="h-4 w-4" />
                 Eliminar
             </button>
         </div>
