@@ -50,7 +50,11 @@ return [
         'file' => [
             'driver' => 'file',
             'path' => storage_path('framework/cache/data'),
+<<<<<<< HEAD
             'lock_path' => storage_path('framework/cache/locks'),
+=======
+            'lock_path' => storage_path('framework/cache/data'),
+>>>>>>> 7f2f03c5203c4735b2166d80c9b58bd6d6342f4e
         ],
 
         'storage' => [

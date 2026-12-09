@@ -1,8 +1,14 @@
 {
     "$schema": "https://shadcn-vue.com/schema.json",
+<<<<<<< HEAD
     "style": "new-york",
     "tailwind": {
         "config": "",
+=======
+    "style": "new-york-v4",
+    "tailwind": {
+        "config": "tailwind.config.js",
+>>>>>>> 7f2f03c5203c4735b2166d80c9b58bd6d6342f4e
         "css": "resources/css/app.css",
         "baseColor": "neutral",
         "cssVariables": true,

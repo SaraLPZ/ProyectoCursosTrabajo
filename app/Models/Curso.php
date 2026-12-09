@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+<<<<<<< HEAD
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -45,4 +46,25 @@ class Curso extends Model
         return $this->belongsToMany(Material::class, 'cursos_materiales')
             ->withTimestamps();
     }
+=======
+
+class Curso extends Model
+{
+    protected $fillable = [
+        'nombre_curso',
+        'profesor',
+        'email',
+        'aula',
+        'temario',
+        'turno',
+        'dia_comienzo',
+        'dia_final',
+        'tecnico',
+        'codigo_especialidad',
+    ];
+    public function alumnos()
+{
+    return $this->hasMany(Alumno::class);
+}
+>>>>>>> 7f2f03c5203c4735b2166d80c9b58bd6d6342f4e
 }

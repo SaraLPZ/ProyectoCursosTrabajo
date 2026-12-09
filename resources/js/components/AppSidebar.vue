@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
 import {
+<<<<<<< HEAD
     BookCopy,
     BookOpen,
     Clock,
@@ -10,6 +11,15 @@ import {
     LayoutGrid,
     ListTodo,
     Package,
+=======
+    BookOpen,
+    FolderGit2,
+    LayoutGrid,
+    Book,
+    CalendarDays,
+    ClipboardCheck,
+    Users,
+>>>>>>> 7f2f03c5203c4735b2166d80c9b58bd6d6342f4e
 } from '@lucide/vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
@@ -24,6 +34,7 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
+<<<<<<< HEAD
 import {
     dashboard,
     cursos,
@@ -40,12 +51,37 @@ import type { NavItem } from '@/types';
 const mainNavItems: NavItem[] = [
     {
         title: 'Dashbard',
+=======
+//en estos imports de dashboard, cursos, calendario etc, solo funciona con el comando php artisan wayfinder:generate,
+//y si existe en web.php algo como esto en el name Route::get('/alumnos',[AlumnoController::class,'index'])->name('alumnos');
+//tiene que haber un name->(alumnos) para que renderice bien, sino da error
+import {
+    dashboard,
+    cursos,
+    aulas,
+    calendario,
+    users,
+    alumnos,
+    faltas,
+    materiales
+} from '@/routes';
+import type { NavItem } from '@/types';
+
+//Obtener el usuario, para asignarle permisos
+const page = usePage();
+const user = page.props.auth.user as any;
+
+const mainNavItems: NavItem[] = [
+    {
+        title: 'Dashboard',
+>>>>>>> 7f2f03c5203c4735b2166d80c9b58bd6d6342f4e
         href: dashboard(),
         icon: LayoutGrid,
     },
     {
         title: 'Cursos',
         href: cursos(),
+<<<<<<< HEAD
         icon: LayoutGrid,
     },
     {
@@ -62,10 +98,14 @@ const mainNavItems: NavItem[] = [
         title: 'Profesores',
         href: profesores(),
         icon: GraduationCap,
+=======
+        icon: Book,
+>>>>>>> 7f2f03c5203c4735b2166d80c9b58bd6d6342f4e
     },
     {
         title: 'Aulas',
         href: aulas(),
+<<<<<<< HEAD
         icon: DoorOpen,
     },
     {
@@ -78,6 +118,39 @@ const mainNavItems: NavItem[] = [
         href: todo.index(),
         icon: ListTodo,
     },
+=======
+        icon: Book,
+    },
+    {
+        title: 'Calendario',
+        href: calendario(),
+        icon: CalendarDays,
+    },
+    {
+        title: 'Alumnos',
+        href: alumnos(),
+        icon: Users,
+    },
+    {
+        title: 'Faltas',
+        href: faltas(),
+        icon: ClipboardCheck,
+    },
+    {
+        title: 'Materiales',
+        href: materiales(),
+        icon: ClipboardCheck,
+    },
+    ...(user.role !== 'coordinator'
+        ? [
+              {
+                  title: 'Usuarios',
+                  href: users(),
+                  icon: CalendarDays,
+              },
+          ]
+        : []),
+>>>>>>> 7f2f03c5203c4735b2166d80c9b58bd6d6342f4e
 ];
 
 const footerNavItems: NavItem[] = [

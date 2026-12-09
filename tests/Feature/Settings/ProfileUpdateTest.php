@@ -33,6 +33,7 @@ test('profile information can be updated', function () {
     expect($user->email_verified_at)->toBeNull();
 });
 
+<<<<<<< HEAD
 test('email is stored in lowercase so the user can still log in', function () {
     $user = User::factory()->create();
 
@@ -74,6 +75,8 @@ test('email must be unique regardless of case', function () {
         ->assertRedirect(route('profile.edit'));
 });
 
+=======
+>>>>>>> 7f2f03c5203c4735b2166d80c9b58bd6d6342f4e
 test('email verification status is unchanged when the email address is unchanged', function () {
     $user = User::factory()->create();
 
@@ -123,4 +126,8 @@ test('correct password must be provided to delete account', function () {
         ->assertRedirect(route('profile.edit'));
 
     expect($user->fresh())->not->toBeNull();
+<<<<<<< HEAD
 });
+=======
+});
+>>>>>>> 7f2f03c5203c4735b2166d80c9b58bd6d6342f4e

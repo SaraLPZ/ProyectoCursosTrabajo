@@ -109,7 +109,11 @@ const toggleRecoveryMode = (clearErrors: () => void): void => {
                     name="recovery_code"
                     type="text"
                     placeholder="Enter recovery code"
+<<<<<<< HEAD
                     v-focus
+=======
+                    :autofocus="showRecoveryInput"
+>>>>>>> 7f2f03c5203c4735b2166d80c9b58bd6d6342f4e
                     required
                 />
                 <InputError :message="errors.recovery_code" />

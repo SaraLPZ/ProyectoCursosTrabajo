@@ -13,6 +13,7 @@ const emit = defineEmits<{
 const getDefaultPasskeyName = () => {
     const ua = navigator.userAgent;
 
+<<<<<<< HEAD
     const browser = [
         { pattern: /Edg|Edge/, name: 'Edge' },
         { pattern: /OPR|Opera|OPiOS/, name: 'Opera' },
@@ -28,6 +29,15 @@ const getDefaultPasskeyName = () => {
         { pattern: /Mac/, name: 'Mac' },
         { pattern: /Windows/, name: 'Windows' },
     ].find(({ pattern }) => pattern.test(ua))?.name;
+=======
+    const browser = ['Chrome', 'Firefox', 'Safari', 'Edge', 'Opera'].find(
+        (browser) => new RegExp(browser).test(ua),
+    );
+
+    const os = ['iPhone', 'iPad', 'Android', 'Mac', 'Windows'].find((os) =>
+        new RegExp(os).test(ua),
+    );
+>>>>>>> 7f2f03c5203c4735b2166d80c9b58bd6d6342f4e
 
     return [browser, os].filter(Boolean).join(' on ') || '';
 };
@@ -81,7 +91,11 @@ const handleCancel = () => {
                 v-model="name"
                 placeholder="e.g., MacBook Pro, iPhone"
                 class="mt-1 block w-full border-foreground/20"
+<<<<<<< HEAD
                 v-focus
+=======
+                autofocus
+>>>>>>> 7f2f03c5203c4735b2166d80c9b58bd6d6342f4e
             />
             <p class="text-xs text-muted-foreground">
                 A name helps you identify this passkey later.

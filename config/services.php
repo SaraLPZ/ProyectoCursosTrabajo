@@ -8,7 +8,11 @@ return [
     |--------------------------------------------------------------------------
     |
     | This file is for storing the credentials for third party services such
+<<<<<<< HEAD
     | as Resend, Postmark, AWS, and more. This file provides the de facto
+=======
+    | as Mailgun, Postmark, AWS and more. This file provides the de facto
+>>>>>>> 7f2f03c5203c4735b2166d80c9b58bd6d6342f4e
     | location for this type of information, allowing packages to have
     | a conventional file to locate the various service credentials.
     |

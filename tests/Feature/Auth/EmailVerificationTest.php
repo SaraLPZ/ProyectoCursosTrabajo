@@ -18,6 +18,7 @@ test('email verification screen can be rendered', function () {
     $response->assertOk();
 });
 
+<<<<<<< HEAD
 test('unverified users are redirected to the email verification prompt', function () {
     $user = User::factory()->unverified()->create();
 
@@ -26,6 +27,8 @@ test('unverified users are redirected to the email verification prompt', functio
     $response->assertRedirect(route('verification.notice'));
 });
 
+=======
+>>>>>>> 7f2f03c5203c4735b2166d80c9b58bd6d6342f4e
 test('email can be verified', function () {
     $user = User::factory()->unverified()->create();
 
@@ -106,4 +109,8 @@ test('already verified user visiting verification link is redirected without fir
 
     Event::assertNotDispatched(Verified::class);
     expect($user->fresh()->hasVerifiedEmail())->toBeTrue();
+<<<<<<< HEAD
 });
+=======
+});
+>>>>>>> 7f2f03c5203c4735b2166d80c9b58bd6d6342f4e

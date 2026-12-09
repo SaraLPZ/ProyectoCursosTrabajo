@@ -25,6 +25,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::inertia('settings/appearance', 'settings/Appearance')->name('appearance.edit');
 });
+<<<<<<< HEAD
 
 Route::get('.well-known/passkey-endpoints', function () {
     return response()->json([
@@ -32,3 +33,5 @@ Route::get('.well-known/passkey-endpoints', function () {
         'manage' => route('security.edit'),
     ]);
 })->name('well-known.passkeys');
+=======
+>>>>>>> 7f2f03c5203c4735b2166d80c9b58bd6d6342f4e

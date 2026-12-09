@@ -38,7 +38,11 @@ defineOptions({
                     id="name"
                     type="text"
                     required
+<<<<<<< HEAD
                     v-focus
+=======
+                    autofocus
+>>>>>>> 7f2f03c5203c4735b2166d80c9b58bd6d6342f4e
                     :tabindex="1"
                     autocomplete="name"
                     name="name"

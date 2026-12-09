@@ -34,9 +34,13 @@
         "moduleResolution": "bundler" /* Specify how TypeScript looks up a file from a given module specifier. */,
         // "baseUrl": "./",                                  /* Specify the base directory to resolve non-relative module names. */
         "paths": {
+<<<<<<< HEAD
             /* Specify a set of entries that re-map imports to additional lookup locations. */ "@/*": [
                 "./resources/js/*"
             ]
+=======
+            /* Specify a set of entries that re-map imports to additional lookup locations. */ "@/*": ["./resources/js/*"],
+>>>>>>> 7f2f03c5203c4735b2166d80c9b58bd6d6342f4e
         },
         // "rootDirs": [],                                   /* Allow multiple folders to be treated as one when resolving modules. */
         // "typeRoots": [],                                  /* Specify multiple folders that act like './node_modules/@types'. */
@@ -121,7 +125,11 @@
     "include": [
         "resources/js/**/*.ts",
         "resources/js/**/*.d.ts",
+<<<<<<< HEAD
         "resources/js/**/*.tsx",
+=======
+        "resources/js/**/*.tsx", 
+>>>>>>> 7f2f03c5203c4735b2166d80c9b58bd6d6342f4e
         "resources/js/**/*.vue"
     ]
 }

@@ -16,7 +16,11 @@
     # Redirect Trailing Slashes If Not A Folder...
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_URI} (.+)/$
+<<<<<<< HEAD
     RewriteRule ^ %1 [L,R=308,NE]
+=======
+    RewriteRule ^ %1 [L,R=301]
+>>>>>>> 7f2f03c5203c4735b2166d80c9b58bd6d6342f4e
 
     # Send Requests To Front Controller...
     RewriteCond %{REQUEST_FILENAME} !-d

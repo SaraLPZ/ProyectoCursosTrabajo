@@ -1,11 +1,19 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3';
 import { KeyRound } from '@lucide/vue';
+<<<<<<< HEAD
 import type { Passkey } from '@/types/auth';
 import Heading from '@/components/Heading.vue';
 import PasskeyItem from '@/components/PasskeyItem.vue';
 import PasskeyRegister from '@/components/PasskeyRegister.vue';
 import { destroy } from '@/actions/Laravel/Passkeys/Http/Controllers/PasskeyRegistrationController';
+=======
+import { destroy } from '@/actions/Laravel/Passkeys/Http/Controllers/PasskeyRegistrationController';
+import Heading from '@/components/Heading.vue';
+import PasskeyItem from '@/components/PasskeyItem.vue';
+import PasskeyRegister from '@/components/PasskeyRegister.vue';
+import type { Passkey } from '@/types/auth';
+>>>>>>> 7f2f03c5203c4735b2166d80c9b58bd6d6342f4e
 
 export type Props = {
     canManagePasskeys?: boolean;

@@ -114,7 +114,11 @@ return [
     | manage Laravel's "maintenance mode" status. The "cache" driver will
     | allow maintenance mode to be controlled across multiple machines.
     |
+<<<<<<< HEAD
     | Supported drivers: "file", "cache", "array"
+=======
+    | Supported drivers: "file", "cache"
+>>>>>>> 7f2f03c5203c4735b2166d80c9b58bd6d6342f4e
     |
     */
 

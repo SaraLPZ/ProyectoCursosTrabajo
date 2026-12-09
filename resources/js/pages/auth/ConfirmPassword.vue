@@ -1,16 +1,28 @@
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
+<<<<<<< HEAD
 import InputError from '@/components/InputError.vue';
+=======
+import {
+    index as confirmOptions,
+    store as confirmStore,
+} from '@/actions/Laravel/Passkeys/Http/Controllers/PasskeyConfirmationController';
+import InputError from '@/components/InputError.vue';
+import PasskeyVerify from '@/components/PasskeyVerify.vue';
+>>>>>>> 7f2f03c5203c4735b2166d80c9b58bd6d6342f4e
 import PasswordInput from '@/components/PasswordInput.vue';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { store } from '@/routes/password/confirm';
+<<<<<<< HEAD
 import {
     index as confirmOptions,
     store as confirmStore,
 } from '@/actions/Laravel/Passkeys/Http/Controllers/PasskeyConfirmationController';
 import PasskeyVerify from '@/components/PasskeyVerify.vue';
+=======
+>>>>>>> 7f2f03c5203c4735b2166d80c9b58bd6d6342f4e
 
 defineOptions({
     layout: {

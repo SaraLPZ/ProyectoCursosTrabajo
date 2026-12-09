@@ -27,6 +27,7 @@ yarn-error.log
 /.nova
 /.vscode
 /.zed
+<<<<<<< HEAD
 /.agents
 /.amp
 /.claude
@@ -43,3 +44,5 @@ yarn-error.log
 /boost.json
 /opencode.json
 /opencode.jsonc
+=======
+>>>>>>> 7f2f03c5203c4735b2166d80c9b58bd6d6342f4e

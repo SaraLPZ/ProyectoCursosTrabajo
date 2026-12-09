@@ -101,4 +101,8 @@ test('correct password must be provided to update password', function () {
     $response
         ->assertSessionHasErrors('current_password')
         ->assertRedirect(route('security.edit'));
+<<<<<<< HEAD
 });
+=======
+});
+>>>>>>> 7f2f03c5203c4735b2166d80c9b58bd6d6342f4e

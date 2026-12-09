@@ -40,7 +40,11 @@ defineProps<{
                     type="email"
                     name="email"
                     autocomplete="off"
+<<<<<<< HEAD
                     v-focus
+=======
+                    autofocus
+>>>>>>> 7f2f03c5203c4735b2166d80c9b58bd6d6342f4e
                     placeholder="email@example.com"
                 />
                 <InputError :message="errors.email" />

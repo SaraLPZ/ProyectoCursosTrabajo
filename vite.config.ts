@@ -4,10 +4,17 @@ import tailwindcss from '@tailwindcss/vite';
 import vue from '@vitejs/plugin-vue';
 import laravel from 'laravel-vite-plugin';
 import { bunny } from 'laravel-vite-plugin/fonts';
+<<<<<<< HEAD
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
 export default defineConfig({
     plugins: lazyPlugins(() => [
+=======
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+    plugins: [
+>>>>>>> 7f2f03c5203c4735b2166d80c9b58bd6d6342f4e
         laravel({
             input: ['resources/css/app.css', 'resources/js/app.ts'],
             refresh: true,
@@ -30,6 +37,7 @@ export default defineConfig({
         wayfinder({
             formVariants: true,
         }),
+<<<<<<< HEAD
     ]),
     server: {
         watch: {
@@ -77,4 +85,7 @@ export default defineConfig({
             stylesheet: 'resources/css/app.css',
         },
     },
+=======
+    ],
+>>>>>>> 7f2f03c5203c4735b2166d80c9b58bd6d6342f4e
 });

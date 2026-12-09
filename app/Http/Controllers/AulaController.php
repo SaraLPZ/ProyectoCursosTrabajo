@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
+<<<<<<< HEAD
 
 use App\Models\Aula;
 use Illuminate\Http\RedirectResponse;
@@ -84,4 +85,19 @@ class AulaController extends Controller
             ->route('aulas')
             ->with('success', 'Aula eliminada correctamente.');
     }
+=======
+use App\Models\Curso;
+use Inertia\Inertia;
+
+use Illuminate\Http\Request;
+
+class AulaController extends Controller
+{
+     public function index()
+    {
+        return Inertia::render('AulasDirecto', [
+            'cursos' => Curso::all(),
+        ]);
+    }
+>>>>>>> 7f2f03c5203c4735b2166d80c9b58bd6d6342f4e
 }

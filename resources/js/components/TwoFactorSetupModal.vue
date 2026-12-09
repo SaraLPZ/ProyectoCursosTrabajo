@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import { Form } from '@inertiajs/vue3';
+<<<<<<< HEAD
 import { useClipboard } from '@vueuse/core';
 import { Check, Copy, ScanLine } from '@lucide/vue';
+=======
+import { Check, Copy, ScanLine } from '@lucide/vue';
+import { useClipboard } from '@vueuse/core';
+>>>>>>> 7f2f03c5203c4735b2166d80c9b58bd6d6342f4e
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import AlertError from '@/components/AlertError.vue';
 import InputError from '@/components/InputError.vue';

@@ -45,7 +45,11 @@ return [
     | utilizes the Monolog PHP logging library, which includes a variety
     | of powerful log handlers and formatters that you're free to use.
     |
+<<<<<<< HEAD
     | Available drivers: "single", "daily", "monthly", "slack", "syslog",
+=======
+    | Available drivers: "single", "daily", "slack", "syslog",
+>>>>>>> 7f2f03c5203c4735b2166d80c9b58bd6d6342f4e
     |                    "errorlog", "monolog", "custom", "stack"
     |
     */
@@ -69,6 +73,7 @@ return [
             'driver' => 'daily',
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
+<<<<<<< HEAD
             'max_files' => env('LOG_DAILY_DAYS', 14),
             'replace_placeholders' => true,
         ],
@@ -78,6 +83,9 @@ return [
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
             'max_files' => 3,
+=======
+            'days' => env('LOG_DAILY_DAYS', 14),
+>>>>>>> 7f2f03c5203c4735b2166d80c9b58bd6d6342f4e
             'replace_placeholders' => true,
         ],
 

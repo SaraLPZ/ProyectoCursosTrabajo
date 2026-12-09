@@ -7,9 +7,14 @@ import { initializeFlashToast } from '@/lib/flashToast';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
+<<<<<<< HEAD
 void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
 
+=======
+createInertiaApp({
+    title: (title) => (title ? `${title} - ${appName}` : appName),
+>>>>>>> 7f2f03c5203c4735b2166d80c9b58bd6d6342f4e
     layout: (name) => {
         switch (true) {
             case name === 'Welcome':
@@ -22,6 +27,7 @@ void createInertiaApp({
                 return AppLayout;
         }
     },
+<<<<<<< HEAD
     withApp: (app) => {
         app.directive('focus', {
             mounted: (el: HTMLElement, shouldFocus) => {
@@ -31,6 +37,8 @@ void createInertiaApp({
             },
         });
     },
+=======
+>>>>>>> 7f2f03c5203c4735b2166d80c9b58bd6d6342f4e
     progress: {
         color: '#4B5563',
     },
